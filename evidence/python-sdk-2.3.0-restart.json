@@ -1,0 +1,21 @@
+{
+  "client": "mcp (Python SDK)",
+  "version": "2.3.0",
+  "case": "restart",
+  "outcome": "completed",
+  "browser_logins": 2,
+  "checks": {
+    "1_registration_requests_refresh_grant": true,
+    "2_authorization_request_has_resource": true,
+    "3_used_refresh_token_after_expiry": false,
+    "4_refresh_request_has_resource": null
+  },
+  "counts": {
+    "registrations": 1,
+    "logins": 2,
+    "code_exchanges": 2,
+    "refreshes": 0,
+    "expired_token_rejections": 1,
+    "logins_after_expiry": 1
+  }
+}
