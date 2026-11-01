@@ -31,12 +31,13 @@ again. The tool result and `/report` show the verdict.
 
 | Client | Version | Same process | After a restart (new client, stored tokens) |
 |---|---|---|---|
+| Claude Code | 2.1.316 (macOS) | 1–4 pass | 1–4 pass: a new `claude -p` process after expiry refreshed with `resource`, no second login. With a 60 s lifetime it refreshes before every request (refresh-ahead window); with 15 min, no extra refreshes |
 | MCP Python SDK | 2.3.0 | 1–4 pass | **3 fails**: stored refresh token unused, second browser login ([python-sdk#3250](https://github.com/modelcontextprotocol/python-sdk/issues/3250), fix proposed in [#3263](https://github.com/modelcontextprotocol/python-sdk/pull/3263)) |
 
-Reproduce: `examples/python_sdk_client.py` (needs `pip install mcp==2.3.0`), raw output in `evidence/`.
+Reproduce: `examples/python_sdk_client.py` (needs `pip install mcp==2.3.0`); Claude Code steps are listed in `evidence/claude-code-2.1.316.json`. Raw output in `evidence/`.
 Related client reports that this probe is meant to make easy to check:
 [openai/codex#33403](https://github.com/openai/codex/issues/33403) (refresh omits `resource`),
-[anthropics/claude-code#65036](https://github.com/anthropics/claude-code/issues/65036) (no automatic refresh).
+[anthropics/claude-code#65036](https://github.com/anthropics/claude-code/issues/65036) (no automatic refresh; Claude Code 2.1.316 passed here against this server, so daily re-logins there likely depend on the server's refresh-token policy or another code path).
 
 **Tested another client?** Open an issue with the `/report` output and the client version, and it goes in the table.
 

@@ -1,0 +1,205 @@
+{
+  "client": "Claude Code",
+  "version": "2.1.316",
+  "platform": "macOS arm64",
+  "date": "2026-11-01",
+  "procedure": [
+    "claude mcp add --transport http --scope local <name> <probe>/mcp",
+    "claude mcp login <name> (authorize URL opened by the tester; the probe auto-approves)",
+    "claude -p ... call probe_status (new process)",
+    "wait > token lifetime",
+    "claude -p ... call probe_status again (new process = app restart)",
+    "claude mcp logout/remove"
+  ],
+  "ttl_60s": {
+    "checks": {
+      "1_registration_requests_refresh_grant": true,
+      "2_authorization_request_has_resource": true,
+      "3_used_refresh_token_after_expiry": true,
+      "4_refresh_request_has_resource": true
+    },
+    "logins": 1,
+    "refreshes": 15,
+    "refreshes_without_resource": 0,
+    "note": "With a 60 s lifetime the client refreshed before every request (token always inside its refresh-ahead window)."
+  },
+  "ttl_900s": {
+    "logins": 1,
+    "refreshes": 0,
+    "note": "With a 15 min lifetime: no refresh on a fresh token."
+  },
+  "events_ttl_60s": [
+    {
+      "event": "mcp_401",
+      "reason": "missing"
+    },
+    {
+      "event": "register",
+      "client_id": "client-A2Ri4Af6eAI",
+      "grant_types": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "client_name": "Claude Code (probe-refresh-test)"
+    },
+    {
+      "event": "authorize",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp",
+      "pkce": "S256",
+      "scope": "mcp offline_access"
+    },
+    {
+      "event": "token",
+      "grant_type": "authorization_code",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "server/discover"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "initialize"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "notifications/initialized"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "tools/list"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "tools/call"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "server/discover"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "initialize"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "notifications/initialized"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "tools/list"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "tools/call"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "server/discover"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "initialize"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "notifications/initialized"
+    },
+    {
+      "event": "token",
+      "grant_type": "refresh_token",
+      "client_id": "client-A2Ri4Af6eAI",
+      "resource": "http://127.0.0.1:8775/mcp"
+    },
+    {
+      "event": "mcp",
+      "method": "tools/list"
+    }
+  ]
+}
