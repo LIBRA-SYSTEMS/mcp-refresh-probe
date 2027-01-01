@@ -24,7 +24,7 @@ again. The tool result and `/report` show the verdict.
 | 3 | After the access token expires, the client uses its refresh token instead of a new login | OAuth 2.1 refresh flow |
 | 4 | The **refresh** request also carries `resource` | the spec says `resource` "MUST be included in both authorization requests and token requests"; a refresh is a token request ([RFC 8707 §2.2](https://www.rfc-editor.org/rfc/rfc8707#section-2.2)) |
 
-`null` means not observed yet. The authorization server is lenient on purpose: it records a missing
+`null` means not observed yet. Check 3 requires a successful refresh response, not merely a refresh attempt. The report counts refresh attempts, successes and invalid-grant responses separately; an invalid grant can expose concurrent refresh-token reuse, but can also mean revocation or another invalid token. The authorization server is lenient on purpose: it records a missing
 `resource` but still answers, so one run shows every check.
 
 ## Results so far

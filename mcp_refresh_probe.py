@@ -62,6 +62,9 @@ def verdict():
     auths = [e for e in ev if e["event"] == "authorize"]
     codes = [e for e in ev if e["event"] == "token" and e["grant_type"] == "authorization_code"]
     refreshes = [e for e in ev if e["event"] == "token" and e["grant_type"] == "refresh_token"]
+    refresh_results = [e for e in ev if e["event"] == "refresh_result"]
+    refresh_successes = [e for e in refresh_results if e["outcome"] == "success"]
+    refresh_invalid_grants = [e for e in refresh_results if e["outcome"] == "invalid_grant"]
     expired = [e for e in ev if e["event"] == "mcp_401" and e["reason"] == "expired"]
     first_expiry = expired[0]["t"] if expired else None
     reauth_after_expiry = [a for a in auths if first_expiry and a["t"] > first_expiry]
@@ -69,12 +72,13 @@ def verdict():
         "1_registration_requests_refresh_grant": (any("refresh_token" in (r.get("grant_types") or []) for r in regs)
                                                   if regs else None),
         "2_authorization_request_has_resource": all(a["resource"] == resource_uri() for a in auths) if auths else None,
-        "3_used_refresh_token_after_expiry": (bool(refreshes) and not reauth_after_expiry) if (refreshes or expired) else None,
+        "3_used_refresh_token_after_expiry": (bool(refresh_successes) and not reauth_after_expiry) if (refresh_results or expired) else None,
         "4_refresh_request_has_resource": all(r["resource"] == resource_uri() for r in refreshes) if refreshes else None,
     }
     return {"server_uri": resource_uri(), "token_lifetime_s": CONF["ttl"], "checks": checks,
             "counts": {"registrations": len(regs), "logins": len(auths), "code_exchanges": len(codes),
-                       "refreshes": len(refreshes), "expired_token_rejections": len(expired),
+                       "refreshes": len(refreshes), "refresh_successes": len(refresh_successes),
+                       "refresh_invalid_grants": len(refresh_invalid_grants), "expired_token_rejections": len(expired),
                        "logins_after_expiry": len(reauth_after_expiry)},
             "how_to_read": "null = not observed yet. Call probe_status, wait longer than the token lifetime, call it again.",
             "events": ev[-40:]}
@@ -181,9 +185,12 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:
                     r = REFRESH.pop(form.get("refresh_token"), None)
                 if not r:
+                    log("refresh_result", outcome="invalid_grant", client_id=client_id)
                     return self.send_json(400, {"error": "invalid_grant"})
                 # Lenient on purpose: record a missing `resource` but still refresh, so one run shows every check.
-                return self.send_json(200, issue_tokens(r["client_id"], resource))
+                tokens = issue_tokens(r["client_id"], resource)
+                log("refresh_result", outcome="success", client_id=client_id)
+                return self.send_json(200, tokens)
             return self.send_json(400, {"error": "unsupported_grant_type"})
         if u.path == "/mcp":
             return self.handle_mcp()

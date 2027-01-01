@@ -133,6 +133,36 @@ class ProbeTest(unittest.TestCase):
         self.assertFalse(c["3_used_refresh_token_after_expiry"])
         self.assertIsNone(c["4_refresh_request_has_resource"])
 
+    def test_rejected_refresh_cannot_count_as_success(self):
+        cid = self.register()
+        tok = self.login(cid)
+        time.sleep(1.2)
+        self.assertEqual(self.call(tok["access_token"])[0], 401)
+        status, _, _ = http("POST", self.base + "/token", form={
+            "grant_type": "refresh_token", "client_id": cid,
+            "refresh_token": "unknown-token", "resource": self.mcp})
+        self.assertEqual(status, 400)
+        self.assertFalse(self.checks()["3_used_refresh_token_after_expiry"])
+
+    def test_concurrent_reuse_is_reported_separately_from_success(self):
+        from concurrent.futures import ThreadPoolExecutor
+        cid = self.register()
+        tok = self.login(cid)
+        time.sleep(1.2)
+        self.assertEqual(self.call(tok["access_token"])[0], 401)
+        barrier = threading.Barrier(2)
+        def attempt(_):
+            barrier.wait(timeout=5)
+            return http("POST", self.base + "/token", form={
+                "grant_type": "refresh_token", "client_id": cid,
+                "refresh_token": tok["refresh_token"], "resource": self.mcp})[0]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(sorted(pool.map(attempt, range(2))), [200, 400])
+        report = probe.verdict()
+        self.assertEqual(report["counts"]["refresh_successes"], 1)
+        self.assertEqual(report["counts"]["refresh_invalid_grants"], 1)
+        self.assertTrue(report["checks"]["3_used_refresh_token_after_expiry"])
+
     def test_missing_refresh_grant_and_resource_fail_checks_1_and_2(self):
         cid = self.register(grants=("authorization_code",))
         self.login(cid, with_resource=False)
